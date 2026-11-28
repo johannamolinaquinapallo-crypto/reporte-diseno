@@ -1,0 +1,448 @@
+<title>Reporte Mensual de Diseño</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: hoja de imprenta. Cabecera con mes, cifras del mes, gráficos por marca y encargado, lo que sigue abierto, y un pliego por marca con sus solicitudes. */
+:root{
+  --bg:#F3F5F7; --paper:#FFFFFF; --ink:#141A22; --muted:#5D6875; --line:#D9DEE4;
+  --accent:#D1007A; --accent-soft:#FBE3F0;
+  --ok:#1F8A55; --rev:#B7791F; --cur:#2563C9; --none:#7A8591;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1318; --paper:#171C23; --ink:#E9EDF2; --muted:#9AA5B2; --line:#2A323C;
+  --accent:#FF4FAE; --accent-soft:#3A1A2D;
+  --ok:#4CC38A; --rev:#E8B04B; --cur:#6EA0F5; --none:#8792A0; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1318; --paper:#171C23; --ink:#E9EDF2; --muted:#9AA5B2; --line:#2A323C;
+  --accent:#FF4FAE; --accent-soft:#3A1A2D;
+  --ok:#4CC38A; --rev:#E8B04B; --cur:#6EA0F5; --none:#8792A0; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.mono{font-family:var(--f-mono);font-size:12px;letter-spacing:.02em}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sec{padding-block:32px;border-bottom:1px solid var(--line)}
+.sec-title{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.sec-title h2{font-size:1.35rem;font-weight:800;font-stretch:110%}
+
+/* Cabecera */
+header{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between}
+.head h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;font-stretch:118%;line-height:.95;letter-spacing:-.02em}
+.head h1 span{color:var(--accent)}
+.head p{margin:12px 0 0;color:var(--muted);max-width:62ch}
+.picker{display:flex;flex-direction:column;gap:6px}
+.picker select{appearance:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 40px 10px 14px;font-family:var(--f-display);font-weight:700;font-size:1.1rem;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+
+/* Cifras */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line)}
+.kpi{padding:26px 20px 24px 0;display:flex;flex-direction:column;gap:6px}
+.kpi + .kpi{padding-left:20px;border-left:1px solid var(--line)}
+.kpi .n{font-family:var(--f-display);font-weight:800;font-stretch:125%;font-size:clamp(2.4rem,6vw,3.8rem);line-height:1;font-variant-numeric:tabular-nums}
+.kpi .n small{font-size:.45em;font-weight:700;color:var(--muted);margin-left:4px}
+.kpi .d{color:var(--muted);font-size:13.5px}
+.kpi.hi .n{color:var(--accent)}
+
+/* Gráficos */
+.charts{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) 30px;gap:12px;align-items:center;background:none;border:0;padding:0;text-align:left}
+button.bar{cursor:pointer}
+button.bar:hover .name{color:var(--accent)}
+.bar .name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{height:12px;display:flex;gap:2px}
+.bar .seg{height:100%;border-radius:2px}
+.seg.ok{background:var(--ink)} .seg.pend{background:var(--accent)}
+.bar .v{font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:var(--paper)}
+.chip b{font-weight:500;color:var(--accent);margin-left:6px}
+
+/* Estado */
+.state{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border-radius:3px;border:1px solid currentColor;white-space:nowrap}
+.st-entregado{color:var(--ok)} .st-revision{color:var(--rev)} .st-curso{color:var(--cur)} .st-sin{color:var(--none)}
+
+/* Pendientes */
+.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ok-msg{color:var(--muted)}
+
+/* Filtros */
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.filters .wrap{padding-block:12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.f{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:8px}
+.f[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Pliegos por marca */
+main{padding-block:8px 64px}
+.brand{padding-block:36px 8px}
+.brand + .brand{border-top:1px solid var(--line)}
+.brand-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.brand-head h2{font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:800;font-stretch:110%}
+.brand-head .meta{color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+
+/* Ficha de solicitud */
+.item{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;text-align:left;cursor:pointer;transition:border-color .2s;min-width:0}
+.item:hover{border-color:var(--accent)}
+.item.has-img{grid-template-columns:minmax(0,1fr)}
+.thumb{grid-column:1/-1;aspect-ratio:16/10;background:var(--bg);border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+.date{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-right:1px solid var(--line);padding-right:12px}
+.date b{font-family:var(--f-display);font-weight:800;font-stretch:115%;font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}
+.date span{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:3px}
+.date.none b{font-size:1rem;color:var(--muted)}
+.body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.top h3{font-family:var(--f-body);font-size:15px;font-weight:600;line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--muted)}
+.row .q{color:var(--accent)}
+.nota{font-size:13px;color:var(--muted);line-height:1.4}
+.brandtag{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+/* Visor */
+dialog{border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:10px;max-width:min(560px,calc(100vw - 32px));width:100%;max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,12,16,.72)}
+.lb{padding:28px;display:flex;flex-direction:column;gap:14px}
+.lb img{border-radius:4px;max-height:60vh;object-fit:contain;background:var(--bg)}
+.lb dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.lb dt{color:var(--muted);font-family:var(--f-mono);font-size:12px;padding-top:2px}
+.lb dd{margin:0}
+.close{align-self:flex-end;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);padding:6px 12px;cursor:pointer}
+
+footer{padding-block:28px;color:var(--muted);font-size:13px}
+
+@media (max-width:860px){
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:420px){ .list,.open{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<script>
+/* ================================================================
+   DATOS — edita solo este bloque cada mes
+   ----------------------------------------------------------------
+   Fuente: INGRESOS_PENDIENTES_DISENO (solicitudes + estado + encargado).
+   Cada solicitud:
+     titulo, marca (id de MARCAS), tipo, fecha (deadline "AAAA-MM-DD" o null),
+     estado: "entregado" | "en revisión" | "en curso" | "sin estado",
+     encargado, nota (opcional),
+     piezas (opcional, si la solicitud incluye varias artes),
+     imagenes (opcional, n.º de imágenes de producto),
+     imagen (opcional, ruta a una vista previa, p. ej. "trabajos/2026-11/kv.jpg").
+   Las solicitudes sin deadline se ubican en el mes en que estaban en la lista.
+   ================================================================ */
+const MARCAS = {
+  siglo21:"Siglo21 (institucional)", lg:"LG", logitech:"Logitech", dewallet:"Dewallet", brother:"Brother",
+  dell:"Dell", hp:"HP", aoc:"AOC", amd:"AMD", zebra:"Zebra", colineal:"Colineal", canon:"Canon",
+  lenovo:"Lenovo", targus:"Targus", asus:"Asus", "3nstar":"3nstar", deprati:"Deprati", microsoft:"Microsoft",
+  jbl:"JBL", seagate:"Seagate", marcimex:"Marcimex", kaspersky:"Kaspersky", cresa:"Cresa"
+};
+
+const MESES = {
+  "2026-10": {
+    nota: "Banners de marca para la web corporativa, estandarización de banners en siglo21.net y KV de diciembre.",
+    trabajos: [
+      { titulo:"KV Diciembre", marca:"siglo21", tipo:"Key visual", fecha:"2026-10-28", estado:"entregado", encargado:"MAGA" },
+      { titulo:"Firma Black Friday", marca:"siglo21", tipo:"Firma de correo", fecha:"2026-10-28", estado:"entregado", encargado:"MAGA", nota:"Damián" },
+      { titulo:"Actualización KV Black Friday", marca:"siglo21", tipo:"Key visual", fecha:"2026-10-28", estado:"entregado", encargado:"MAGA" },
+      { titulo:"Envíos 21 Connect", marca:"siglo21", tipo:"Mailing", fecha:"2026-10-30", estado:"en revisión", encargado:"DAVI", nota:"Base corporativa. Envío de previews: se envió 1." },
+      { titulo:"Plan climatización LG", marca:"lg", tipo:"Plan de marca", fecha:null, estado:"en curso", encargado:"KACE", nota:"Pendiente sacar reportes." },
+      { titulo:"Evidencia Logitech", marca:"logitech", tipo:"Evidencia", fecha:"2026-10-06", estado:"entregado", encargado:"DAVI" },
+      { titulo:"Envíos Dewallet + Logitech", marca:"dewallet", tipo:"Mailing", fecha:null, estado:"en revisión", encargado:"DAVI", nota:"Base general. Hay cambios por hacer; DAVI debe indicar cuáles." },
+      { titulo:"Catálogo Brother", marca:"brother", tipo:"Catálogo", fecha:"2026-10-28", estado:"entregado", encargado:"ANME", nota:"Digital, 12 páginas." },
+      { titulo:"Artes Logitech Gaming", marca:"logitech", tipo:"Arte", fecha:"2026-10-30", estado:"entregado", encargado:"DAVI" },
+      { titulo:"Banner Dell", marca:"dell", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"Banner HP", marca:"hp", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"Banner AOC", marca:"aoc", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"Banner Renta", marca:"siglo21", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"Banner AMD", marca:"amd", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"Banner Zebra", marca:"zebra", tipo:"Banner web", fecha:"2026-10-28", estado:"entregado", encargado:"GEBE", nota:"Web corporativa." },
+      { titulo:"PPT Kick Off Directorio", marca:"siglo21", tipo:"Presentación", fecha:"2026-10-30", estado:"entregado", encargado:"RRHH", nota:"Reunión 15h00." },
+      { titulo:"Arte incentivo LG Dewallet", marca:"lg", tipo:"Arte", fecha:"2026-10-27", estado:"entregado", encargado:"MIGE" },
+      { titulo:"Edición 5 facturas LG", marca:"lg", tipo:"Edición de facturas", fecha:"2026-10-28", estado:"entregado", encargado:"KACE" },
+      { titulo:"Edición 15 facturas LG", marca:"lg", tipo:"Edición de facturas", fecha:"2026-10-28", estado:"entregado", encargado:"KACE" },
+      { titulo:"Banner AMD estandarizado", marca:"amd", tipo:"Banner web", fecha:"2026-10-30", estado:"entregado", encargado:"ANME", nota:"Web siglo21.net." },
+      { titulo:"Banner Dewallet estandarizado", marca:"dewallet", tipo:"Banner web", fecha:"2026-10-30", estado:"entregado", encargado:"ANME", nota:"Web siglo21.net." },
+      { titulo:"Banner Dell estandarizado", marca:"dell", tipo:"Banner web", fecha:"2026-10-30", estado:"entregado", encargado:"ANME", nota:"Web siglo21.net." },
+      { titulo:"Banner categorías", marca:"siglo21", tipo:"Banner web", fecha:"2026-10-30", estado:"entregado", encargado:"ANME", nota:"Web siglo21.net." },
+      { titulo:"Imágenes web Colineal", marca:"colineal", tipo:"Imágenes de producto", fecha:"2026-10-30", estado:"entregado", encargado:"BADI" }
+    ]
+  },
+  "2026-11": {
+    nota: "Mes de Black Friday, invitaciones de fin de año en Quito y planes de marca de Canon, Lenovo y LG.",
+    trabajos: [
+      { titulo:"Imágenes web", marca:"siglo21", tipo:"Imágenes de producto", fecha:"2026-11-09", estado:"entregado", encargado:"JEPI", nota:"450 productos.", imagenes:450 },
+      { titulo:"Plan digital TV LG", marca:"lg", tipo:"Plan de marca", fecha:"2026-11-18", estado:"entregado", encargado:"KACE", nota:"Del 29 oct al 13 nov. Plan real." },
+      { titulo:"Arte bienvenida Brother-Dewallet", marca:"brother", tipo:"Arte", fecha:"2026-11-09", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte Black Friday Brother", marca:"brother", tipo:"Arte", fecha:"2026-11-09", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte Power Station", marca:"siglo21", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte sillas gamer", marca:"siglo21", tipo:"Arte", fecha:"2026-11-09", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte promo web Black Friday", marca:"siglo21", tipo:"Arte", fecha:"2026-11-09", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte hielera Black Friday", marca:"siglo21", tipo:"Arte", fecha:"2026-11-09", estado:"entregado", encargado:"ANME" },
+      { titulo:"Plan Canon", marca:"canon", tipo:"Plan de marca", fecha:null, estado:"en curso", encargado:"ANME", nota:"Vigencia hasta el 31 de diciembre. Plan real; pendientes los banners." },
+      { titulo:"Plan Lenovo", marca:"lenovo", tipo:"Plan de marca", fecha:null, estado:"en curso", encargado:"ANME", nota:"Vigencia de octubre al 15 de enero de 2027. Plan real." },
+      { titulo:"Lona Targus, pared 2", marca:"targus", tipo:"Gran formato", fecha:"2026-11-06", estado:"entregado", encargado:"KACE" },
+      { titulo:"Lona POS, pared 1", marca:"siglo21", tipo:"Gran formato", fecha:"2026-11-10", estado:"entregado", encargado:"KACE" },
+      { titulo:"Logos marcas de consumo en WebP", marca:"siglo21", tipo:"Logos web", fecha:null, estado:"sin estado", encargado:"ANME", nota:"En espera del listado de marcas." },
+      { titulo:"Promo Asus portátil + mochila", marca:"asus", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"DIRO" },
+      { titulo:"Arte Asus portátil", marca:"asus", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"DIRO" },
+      { titulo:"Arte crédito 10%", marca:"siglo21", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte crédito días", marca:"siglo21", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte crédito y transporte", marca:"siglo21", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"ANME" },
+      { titulo:"Edición catálogo gaming", marca:"siglo21", tipo:"Catálogo", fecha:"2026-11-11", estado:"entregado", encargado:"MAPLA" },
+      { titulo:"Arte exhibición gaming Logitech", marca:"logitech", tipo:"Arte", fecha:"2026-11-10", estado:"entregado", encargado:"MAPLA" },
+      { titulo:"Arte rueda de negocio Black Friday", marca:"siglo21", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte Black Friday QR", marca:"siglo21", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"ANME" },
+      { titulo:"Banner promo web Black Friday", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-11", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte ingreso RRHH", marca:"siglo21", tipo:"Comunicado", fecha:"2026-11-11", estado:"entregado", encargado:"RRHH" },
+      { titulo:"Arte 3nstar LDT124 TD", marca:"3nstar", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"VEAL" },
+      { titulo:"Arte 3nstar LTT214 TT", marca:"3nstar", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"VEAL" },
+      { titulo:"Arte 3nstar RPT004", marca:"3nstar", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"VEAL" },
+      { titulo:"Arte 3nstar AIO POS P7", marca:"3nstar", tipo:"Arte", fecha:"2026-11-11", estado:"entregado", encargado:"VEAL" },
+      { titulo:"Invitación Quito Fest", marca:"siglo21", tipo:"Invitación", fecha:"2026-11-11", estado:"entregado", encargado:"ANME" },
+      { titulo:"Evidencia HP – agenda", marca:"hp", tipo:"Evidencia", fecha:"2026-11-11", estado:"entregado", encargado:"GEBE" },
+      { titulo:"Invitación chiva UIO", marca:"siglo21", tipo:"Invitación", fecha:"2026-11-12", estado:"entregado", encargado:"KACE" },
+      { titulo:"Imágenes Deprati", marca:"deprati", tipo:"Imágenes de producto", fecha:"2026-11-13", estado:"entregado", encargado:"NIMA" },
+      { titulo:"Banner fiestas UIO", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-12", estado:"entregado", encargado:"ANME" },
+      { titulo:"Banner chiva UIO", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-12", estado:"entregado", encargado:"ANME" },
+      { titulo:"Lona 4 Brother", marca:"brother", tipo:"Gran formato", fecha:null, estado:"en revisión", encargado:"KACE" },
+      { titulo:"Roll up productos de remate", marca:"siglo21", tipo:"Gran formato", fecha:"2026-11-12", estado:"entregado", encargado:"EDMO", nota:"200 × 80 cm." },
+      { titulo:"Comunicado Microsoft", marca:"microsoft", tipo:"Comunicado", fecha:"2026-11-12", estado:"entregado", encargado:"YEMA" },
+      { titulo:"Volantes Logitech", marca:"logitech", tipo:"Impreso", fecha:"2026-11-13", estado:"entregado", encargado:"JAVI" },
+      { titulo:"Artes HP", marca:"hp", tipo:"Arte", fecha:"2026-11-13", estado:"entregado", encargado:"KAMO", piezas:4 },
+      { titulo:"Invitación Navidad SG2", marca:"siglo21", tipo:"Invitación", fecha:"2026-11-13", estado:"entregado", encargado:"RRHH" },
+      { titulo:"Lona 3 JBL – Mibro", marca:"jbl", tipo:"Gran formato", fecha:null, estado:"en revisión", encargado:"KACE" },
+      { titulo:"Lona 5 Lenovo", marca:"lenovo", tipo:"Gran formato", fecha:null, estado:"en curso", encargado:"KACE" },
+      { titulo:"Arte rueda de negocio Black Friday / premios", marca:"siglo21", tipo:"Arte", fecha:"2026-11-13", estado:"entregado", encargado:"KACE" },
+      { titulo:"Artes Seagate", marca:"seagate", tipo:"Arte", fecha:"2026-11-16", estado:"entregado", encargado:"DIRO", piezas:5 },
+      { titulo:"Artes cases Asus", marca:"asus", tipo:"Arte", fecha:"2026-11-16", estado:"entregado", encargado:"DIRO", piezas:4 },
+      { titulo:"Invitación Logitech", marca:"logitech", tipo:"Invitación", fecha:"2026-11-17", estado:"entregado", encargado:"DAVI" },
+      { titulo:"Imágenes web", marca:"siglo21", tipo:"Imágenes de producto", fecha:null, estado:"sin estado", encargado:"WEB", nota:"98 productos.", imagenes:98 },
+      { titulo:"Comunicado intermitencia", marca:"siglo21", tipo:"Comunicado", fecha:"2026-11-16", estado:"entregado", encargado:"WEB", piezas:2 },
+      { titulo:"Banner comunicado intermitencia", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-16", estado:"entregado", encargado:"WEB" },
+      { titulo:"Imágenes catálogo Brother", marca:"brother", tipo:"Imágenes de producto", fecha:"2026-11-16", estado:"entregado", encargado:"BADI", nota:"3 productos.", imagenes:3 },
+      { titulo:"Evidencia HP", marca:"hp", tipo:"Evidencia", fecha:"2026-11-17", estado:"entregado", encargado:"GEBE", nota:"Edición de fechas en fotos POE." },
+      { titulo:"Imágenes Marcimex", marca:"marcimex", tipo:"Imágenes de producto", fecha:"2026-11-17", estado:"entregado", encargado:"NIMA" },
+      { titulo:"Arte salas Logitech", marca:"logitech", tipo:"Arte", fecha:"2026-11-17", estado:"entregado", encargado:"KLVI" },
+      { titulo:"Arte promo Kaspersky", marca:"kaspersky", tipo:"Arte", fecha:"2026-11-17", estado:"entregado", encargado:"YEMA" },
+      { titulo:"Imágenes Colineal", marca:"colineal", tipo:"Imágenes de producto", fecha:"2026-11-23", estado:"entregado", encargado:"BADI", nota:"45 productos.", imagenes:45 },
+      { titulo:"Comunicado consumo", marca:"siglo21", tipo:"Comunicado", fecha:"2026-11-18", estado:"entregado", encargado:"MAGA" },
+      { titulo:"Invitación niños", marca:"siglo21", tipo:"Invitación", fecha:"2026-11-18", estado:"entregado", encargado:"RRHH" },
+      { titulo:"Banner Dewallet", marca:"dewallet", tipo:"Banner web", fecha:"2026-11-18", estado:"entregado", encargado:"EDMO" },
+      { titulo:"Banner formulario Corp UIO", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-19", estado:"entregado", encargado:"GEBE" },
+      { titulo:"Invitación UIO Corp", marca:"siglo21", tipo:"Invitación", fecha:"2026-11-19", estado:"entregado", encargado:"GEBE" },
+      { titulo:"Banners Cresa", marca:"cresa", tipo:"Banner web", fecha:"2026-11-19", estado:"entregado", encargado:"BADI", piezas:12 },
+      { titulo:"Imágenes Marcimex (2.ª entrega)", marca:"marcimex", tipo:"Imágenes de producto", fecha:"2026-11-19", estado:"entregado", encargado:"BADI" },
+      { titulo:"Banner App Siglo", marca:"siglo21", tipo:"Banner web", fecha:"2026-11-23", estado:"entregado", encargado:"ANME" },
+      { titulo:"Comunicado App Siglo", marca:"siglo21", tipo:"Comunicado", fecha:"2026-11-23", estado:"entregado", encargado:"ANME" },
+      { titulo:"Comunicado consumo (23 nov)", marca:"siglo21", tipo:"Comunicado", fecha:"2026-11-23", estado:"entregado", encargado:"MAGA" },
+      { titulo:"Arte Floor Day Canon", marca:"canon", tipo:"Arte", fecha:"2026-11-23", estado:"entregado", encargado:"ANME" },
+      { titulo:"Arte Maxify GX7110", marca:"canon", tipo:"Arte", fecha:null, estado:"sin estado", encargado:"KAMO" },
+      { titulo:"Arte multifunción A4", marca:"canon", tipo:"Arte", fecha:null, estado:"sin estado", encargado:"KAMO", nota:"Marca por confirmar." },
+      { titulo:"Arte plotter A3", marca:"canon", tipo:"Arte", fecha:null, estado:"sin estado", encargado:"KAMO", nota:"Marca por confirmar." }
+    ]
+  }
+};
+/* ======================= fin de DATOS ======================= */
+</script>
+
+<header>
+  <div class="wrap head">
+    <div>
+      <div class="eyebrow">Marketing · Diseño gráfico</div>
+      <h1>Lo que diseñamos<br>en <span id="mesTitulo">noviembre</span></h1>
+      <p id="nota"></p>
+    </div>
+    <label class="picker" for="mes">
+      <span class="eyebrow">Mes</span>
+      <select id="mes"></select>
+    </label>
+  </div>
+</header>
+
+<section class="wrap kpis" aria-label="Cifras del mes">
+  <div class="kpi"><span class="eyebrow">Solicitudes</span><span class="n" id="kSol">0</span><span class="d" id="kSolD"></span></div>
+  <div class="kpi hi"><span class="eyebrow">Entregadas</span><span class="n" id="kEnt">0</span><span class="d" id="kEntD"></span></div>
+  <div class="kpi"><span class="eyebrow">Piezas producidas</span><span class="n" id="kPz">0</span><span class="d">Artes, banners, lonas, invitaciones y demás, sin contar fotos de producto.</span></div>
+  <div class="kpi"><span class="eyebrow">Imágenes de producto</span><span class="n" id="kImg">0</span><span class="d" id="kImgD"></span></div>
+</section>
+
+<section class="wrap sec" aria-label="Distribución">
+  <div class="charts">
+    <div>
+      <div class="sec-title"><h2>Solicitudes por marca</h2><span class="legend"><span><i style="background:var(--ink)"></i>Entregadas</span><span><i style="background:var(--accent)"></i>Abiertas</span></span></div>
+      <div class="bars" id="barsMarca"></div>
+    </div>
+    <div>
+      <div class="sec-title"><h2>Por encargado</h2></div>
+      <div class="bars" id="barsEnc"></div>
+      <div class="eyebrow" style="margin-top:28px">Tipos de pieza</div>
+      <div class="types" id="types"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec" aria-label="Solicitudes abiertas">
+  <div class="sec-title"><h2>Sigue abierto</h2><span class="mono" id="openCount" style="color:var(--muted)"></span></div>
+  <div class="open" id="open"></div>
+</section>
+
+<nav class="filters" aria-label="Filtrar por marca"><div class="wrap" id="filters"></div></nav>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">Departamento de Marketing · Equipo de Diseño. Fuente: listado de ingresos y pendientes de diseño.</footer>
+
+<dialog id="lb" aria-label="Detalle de la solicitud"></dialog>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const MESN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const MESC = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const nombreMarca = id => MARCAS[id] || id;
+  const mesLabel = k => { const [y,m] = k.split("-"); return MESN[+m-1] + " " + y; };
+  const ST = { "entregado":["st-entregado","Entregado"], "en revisión":["st-revision","En revisión"], "en curso":["st-curso","En curso"], "sin estado":["st-sin","Sin estado"] };
+  const st = e => ST[e] || ST["sin estado"];
+  const abierto = t => t.estado !== "entregado";
+  const esImg = t => t.tipo === "Imágenes de producto";
+  const fmt = n => n.toLocaleString("es-EC");
+
+  function fecha(t){
+    if (!t.fecha) return `<div class="date none"><b>—</b><span>sin fecha</span></div>`;
+    const [,m,d] = t.fecha.split("-");
+    return `<div class="date"><b>${+d}</b><span>${MESC[+m-1]}</span></div>`;
+  }
+  function ficha(t, i, conMarca){
+    const [cls, lab] = st(t.estado);
+    const extra = [esc(t.tipo), esc(t.encargado)];
+    if (t.piezas) extra.push(`<span class="q">${t.piezas} piezas</span>`);
+    if (t.imagenes) extra.push(`<span class="q">${fmt(t.imagenes)} imágenes</span>`);
+    return `<button class="item${t.imagen?" has-img":""}" data-i="${i}">
+      ${t.imagen?`<div class="thumb"><img src="${esc(t.imagen)}" alt="${esc(t.titulo)}" loading="lazy"></div>`:fecha(t)}
+      <div class="body">
+        ${conMarca?`<span class="brandtag">${esc(nombreMarca(t.marca))}</span>`:""}
+        <div class="top"><h3>${esc(t.titulo)}</h3><span class="state ${cls}">${lab}</span></div>
+        <div class="row mono">${extra.join("<span>·</span>")}</div>
+        ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:""}
+      </div></button>`;
+  }
+  function barras(grupos, max, clickable){
+    return grupos.map(g => {
+      const w = v => (v/max*100) + "%";
+      const tag = clickable ? "button" : "div";
+      return `<${tag} class="bar"${clickable?` data-m="${g.id}" title="Ver ${esc(g.nombre)}"`:""}><span class="name">${esc(g.nombre)}</span><span class="track">${g.ok?`<span class="seg ok" style="width:${w(g.ok)}"></span>`:""}${g.pend?`<span class="seg pend" style="width:${w(g.pend)}"></span>`:""}</span><span class="v">${g.ok+g.pend}</span></${tag}>`;
+    }).join("");
+  }
+  function agrupar(lista, key, nombre){
+    const map = {};
+    lista.forEach(t => { const k = t[key]; (map[k] ||= { id:k, nombre:nombre(k), ok:0, pend:0, items:[] }); map[k].items.push(t); abierto(t) ? map[k].pend++ : map[k].ok++; });
+    return Object.values(map).sort((a,b) => (b.ok+b.pend)-(a.ok+a.pend) || a.nombre.localeCompare(b.nombre));
+  }
+
+  const keys = Object.keys(MESES).sort().reverse();
+  const sel = $("#mes");
+  sel.innerHTML = keys.map(k => `<option value="${k}">${mesLabel(k)}</option>`).join("");
+  let filtro = "todas", actuales = [];
+
+  function render(){
+    const k = sel.value, mes = MESES[k] || { trabajos: [] }, T = mes.trabajos || [];
+    $("#mesTitulo").textContent = MESN[+k.split("-")[1]-1];
+    $("#nota").textContent = mes.nota || "";
+
+    const ent = T.filter(t => !abierto(t)).length;
+    const marcasN = new Set(T.map(t => t.marca)).size;
+    const piezas = T.filter(t => !esImg(t)).reduce((s,t) => s + (t.piezas || 1), 0);
+    const imgs = T.reduce((s,t) => s + (t.imagenes || 0), 0);
+    const solImg = T.filter(esImg).length;
+    $("#kSol").textContent = T.length;
+    $("#kSolD").textContent = `Para ${marcasN} marcas.`;
+    $("#kEnt").innerHTML = T.length ? `${Math.round(ent/T.length*100)}<small>%</small>` : "0";
+    $("#kEntD").textContent = `${ent} de ${T.length}; ${T.length-ent} siguen abiertas.`;
+    $("#kPz").textContent = fmt(piezas);
+    $("#kImg").textContent = fmt(imgs);
+    $("#kImgD").textContent = `En ${solImg} ${solImg===1?"solicitud":"solicitudes"} de fotos de producto${solImg > T.filter(t=>t.imagenes).length ? "; algunas no indican cantidad" : ""}.`;
+
+    const gm = agrupar(T, "marca", nombreMarca);
+    const max = Math.max(1, ...gm.map(g => g.ok+g.pend));
+    $("#barsMarca").innerHTML = barras(gm, max, true);
+    const ge = agrupar(T, "encargado", x => x || "Sin asignar");
+    $("#barsEnc").innerHTML = barras(ge, Math.max(1, ...ge.map(g => g.ok+g.pend)), false);
+
+    const tipos = {};
+    T.forEach(t => tipos[t.tipo] = (tipos[t.tipo]||0) + 1);
+    $("#types").innerHTML = Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([t,n]) => `<span class="chip">${esc(t)}<b>${n}</b></span>`).join("");
+
+    actuales = [];
+    const push = t => (actuales.push(t), actuales.length-1);
+    const ab = T.filter(abierto);
+    $("#openCount").textContent = ab.length ? `${ab.length} ${ab.length===1?"solicitud":"solicitudes"}` : "";
+    $("#open").innerHTML = ab.length ? ab.map(t => ficha(t, push(t), true)).join("") : `<p class="ok-msg">Todo lo solicitado este mes está entregado.</p>`;
+
+    if (filtro !== "todas" && !gm.some(g => g.id === filtro)) filtro = "todas";
+    $("#filters").innerHTML = [`<button class="f" data-m="todas" aria-pressed="${filtro==="todas"}">Todas las marcas <span class="mono">${T.length}</span></button>`]
+      .concat(gm.map(g => `<button class="f" data-m="${g.id}" aria-pressed="${filtro===g.id}">${esc(g.nombre)} <span class="mono">${g.ok+g.pend}</span></button>`)).join("");
+
+    const vis = gm.filter(g => filtro === "todas" || filtro === g.id);
+    $("#main").innerHTML = vis.length ? vis.map(g => {
+      const items = g.items.slice().sort((a,b) => (a.fecha||"9999").localeCompare(b.fecha||"9999"));
+      const pz = g.items.filter(t=>!esImg(t)).reduce((s,t)=>s+(t.piezas||1),0);
+      return `<section class="brand" id="b-${g.id}"><div class="brand-head"><h2>${esc(g.nombre)}</h2><span class="meta mono">${g.ok+g.pend} ${g.ok+g.pend===1?"solicitud":"solicitudes"} · ${pz} ${pz===1?"pieza":"piezas"} · ${g.pend} ${g.pend===1?"abierta":"abiertas"}</span></div><div class="list">${items.map(t => ficha(t, push(t), false)).join("")}</div></section>`;
+    }).join("") : `<p class="ok-msg" style="padding:48px 0">No hay solicitudes cargadas para este mes.</p>`;
+  }
+
+  const lb = $("#lb");
+  function openLb(t){
+    const [cls, lab] = st(t.estado);
+    let f = "Sin fecha";
+    if (t.fecha){ const [y,m,d] = t.fecha.split("-"); f = `${+d} de ${MESN[+m-1]} de ${y}`; }
+    lb.innerHTML = `<div class="lb"><button class="close">Cerrar</button>${t.imagen?`<img src="${esc(t.imagen)}" alt="${esc(t.titulo)}">`:""}<div class="eyebrow">${esc(nombreMarca(t.marca))}</div><h2 style="font-size:1.5rem">${esc(t.titulo)}</h2><dl>
+      <dt>Estado</dt><dd><span class="state ${cls}">${lab}</span></dd>
+      <dt>Deadline</dt><dd>${f}</dd><dt>Tipo</dt><dd>${esc(t.tipo)}</dd><dt>Encargado</dt><dd>${esc(t.encargado)}</dd>
+      ${t.piezas?`<dt>Piezas</dt><dd>${t.piezas}</dd>`:""}${t.imagenes?`<dt>Imágenes</dt><dd>${fmt(t.imagenes)}</dd>`:""}
+      ${t.nota?`<dt>Nota</dt><dd>${esc(t.nota)}</dd>`:""}</dl></div>`;
+    if (lb.showModal) lb.showModal(); else lb.setAttribute("open","");
+  }
+
+  const hashMes = () => { const h = location.hash.replace("#",""); return keys.includes(h) ? h : keys[0]; };
+  sel.addEventListener("change", () => { filtro = "todas"; if (location.hash !== "#"+sel.value) location.hash = sel.value; render(); });
+  window.addEventListener("hashchange", () => { const k = hashMes(); if (k !== sel.value){ sel.value = k; filtro = "todas"; render(); } });
+  document.addEventListener("click", e => {
+    const f = e.target.closest(".f, button.bar");
+    if (f){
+      filtro = (f.classList.contains("bar") && filtro === f.dataset.m) ? "todas" : f.dataset.m;
+      render();
+      if (f.classList.contains("bar")) $("#filters").scrollIntoView({ behavior:"smooth" });
+      return;
+    }
+    const it = e.target.closest(".item");
+    if (it){ openLb(actuales[+it.dataset.i]); return; }
+    if (e.target.closest(".close") || e.target === lb) lb.close();
+  });
+
+  sel.value = hashMes();
+  render();
+})();
+</script>
